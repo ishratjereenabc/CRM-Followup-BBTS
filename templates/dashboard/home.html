@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center gap-3">
+  <div><h1 class="text-2xl font-semibold tracking-tight">{% if role == "dept_employee" %}My work log{% else %}Hello, {{ user.full_name|default:user.email }}{% endif %}</h1><p class="text-muted">{% if role == "dept_employee" %}Cases assigned to you and cases you worked on.{% else %}Here is where your follow-ups stand.{% endif %}</p></div>
+  {% if role == "prime" and registrations %}<a class="chip chip-pending" href="{% url 'queue' %}">{{ registrations }} pending registration{{ registrations|pluralize }}</a>{% endif %}
+  {% if role == "crm" %}<a class="btn btn-primary ml-auto" href="{% url 'new' %}">+ New Follow Up</a>{% endif %}
+</div>
+{% if role == "dept_employee" %}
+<div class="card overflow-x-auto p-0"><table class="w-full text-left whitespace-nowrap">
+  <tbody>{% for f in mine %}<tr class="border-t border-line first:border-0 hover:bg-bg"><td class="p-3"><a class="text-accent" href="{% url 'detail' f.pk %}">{{ f.number_display }}</a></td><td class="p-3">{{ f.client_name }}</td><td class="p-3">{{ f.zone }}</td>
+    <td class="p-3 text-muted">{% if f.assigned_to_id == user.pk %}Assigned{% else %}Participant{% endif %}</td><td class="p-3"><span class="chip chip-{{ f.category }}">{{ f.get_stage_display }}</span></td>
+    <td class="p-3 text-right">{% if f.stage == "pending_assigned" and f.assigned_to_id == user.pk %}<a class="btn btn-primary" href="{% url 'act' f.pk 'respond' %}">Submit response</a>{% else %}<a class="btn" href="{% url 'detail' f.pk %}">View</a>{% endif %}</td></tr>
+  {% empty %}<tr><td class="p-8 text-center text-muted">Nothing is assigned to you right now.</td></tr>{% endfor %}</tbody></table></div>
+{% elif role == "prime" or role == "crm" or role == "dept_admin" %}
+{% include "dashboard/_cards.html" %}
+{% if role == "prime" and n.overdue %}<p class="mt-4 text-overdue">{{ n.overdue }} monitoring case{{ n.overdue|pluralize }} overdue.</p>{% endif %}
+{% if role == "dept_admin" %}
+<h2 class="mt-8 mb-3 font-semibold">Needs assignment</h2>
+<div class="card overflow-x-auto p-0"><table class="w-full text-left"><tbody>
+  {% for f in unassigned %}{% include "dashboard/_row.html" %}{% empty %}<tr><td class="p-8 text-center text-muted">All caught up. New cases for your department appear here.</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+{% endif %}
+{% endblock %}

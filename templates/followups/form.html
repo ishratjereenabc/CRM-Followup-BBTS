@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="mb-5 text-3xl font-bold">{% if followup %}Edit {{ followup.number_display }}{% else %}New Follow Up{% endif %}</h1>
+<form method="post" novalidate class="space-y-4" x-data="{level:'{{ form.satisfaction.value|default:''|escapejs }}'}">{% csrf_token %}
+  {{ form.non_field_errors }}
+  {% for title, fields in form.sections %}<section class="card"><h2 class="mb-4 flex items-center gap-3 font-semibold"><span class="icon-bubble size-8 text-sm" style="--c:var(--accent)">{{ forloop.counter }}</span>{{ title }}</h2><div class="grid gap-4 md:grid-cols-2">
+    {% for field in fields %}<div {% if field.name == "monitor_days" %}x-cloak x-show="level=='monitoring'" x-transition{% elif field.name == "concerned_dept" %}x-cloak x-show="level=='pending'" x-transition{% elif field.name == "close_date" or field.name == "close_time" %}x-cloak x-show="level=='satisfied'"{% elif field.name == "feedback" or field.name == "remarks" %}class="md:col-span-2"{% endif %}>{% include "components/field.html" %}</div>{% endfor %}
+  </div></section>{% endfor %}
+  <div class="sticky bottom-3 flex justify-end gap-2 rounded-2xl border border-line bg-surface/90 p-3 shadow-lg backdrop-blur"><a class="btn" href="{% url 'list' %}">Cancel</a><button class="btn btn-primary">Save follow-up</button></div>
+</form>
+{% endblock %}

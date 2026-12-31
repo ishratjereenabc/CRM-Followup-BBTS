@@ -1,0 +1,12 @@
+Django>=5.2,<5.3
+psycopg[binary]>=3.2
+django-environ
+django-filter
+django-simple-history
+django-import-export
+django-storages[s3]
+whitenoise
+gunicorn
+pillow
+sentry-sdk
+pytest-django

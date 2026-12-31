@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex flex-wrap items-center gap-3" x-data="{sure:false}">
+  <h1 class="text-3xl font-bold">{{ f.number_display }} · {{ f.client_name }}</h1>
+  <span class="chip chip-{{ f.category }}">{{ f.get_stage_display }}</span>
+  <div class="ml-auto flex gap-2">
+    {% if can_edit %}<a class="btn" href="{% url 'edit' f.pk %}">Edit</a>{% endif %}
+    {% if user.is_prime_admin %}<button class="btn text-overdue" x-show="!sure" @click="sure=true">Delete</button>
+    <form x-cloak x-show="sure" method="post" action="{% url 'delete' f.pk %}">{% csrf_token %}<button class="btn text-overdue">Confirm delete</button></form>{% endif %}
+  </div>
+</div>
+<dl class="card mt-4 grid gap-5 md:grid-cols-3 [&_dt]:text-sm [&_dt]:text-muted">
+  <div><dt>Client ID</dt><dd>{{ f.client_id }}</dd></div><div><dt>Client type</dt><dd>{{ f.client_type|default:"—" }}</dd></div><div><dt>Zone</dt><dd>{{ f.zone }}</dd></div>
+  <div><dt>Location</dt><dd>{{ f.location|default:"—" }}</dd></div><div><dt>Organization</dt><dd>{{ f.organization|default:"—" }}</dd></div><div><dt>Month</dt><dd>{{ f.month_label }}</dd></div>
+  <div><dt>Contact</dt><dd>{{ f.contact_name }} {{ f.designation }}</dd></div><div><dt>Contact no.</dt><dd><a href="tel:{{ f.contact_no }}">{{ f.contact_no }}</a></dd></div><div><dt>Email</dt><dd>{{ f.email }}</dd></div>
+  <div><dt>Called</dt><dd>{{ f.call_date|date:"d M Y" }} {{ f.call_time|time:"H:i" }}</dd></div><div><dt>Called by</dt><dd>{{ f.caller_name }}</dd></div><div><dt>Satisfaction</dt><dd>{{ f.get_satisfaction_display }}</dd></div>
+  <div><dt>Status</dt><dd>{{ f.status }}{% if f.close_date %} · {{ f.close_date|date:"d M Y" }} {{ f.close_time|time:"H:i" }}{% endif %}</dd></div><div><dt>Duration</dt><dd>{{ f.duration|default:"—" }}</dd></div>
+  <div><dt>Assigned to</dt><dd>{{ f.assigned_to|default:"—" }}</dd></div><div><dt>Concerned dept</dt><dd>{{ f.concerned_dept|default:"—" }}</dd></div>{% if f.monitor_due %}<div><dt>Monitoring due</dt><dd>{{ f.monitor_due|date:"d M Y" }}</dd></div>{% endif %}
+  <div class="md:col-span-3"><dt>Client feedback</dt><dd>{{ f.feedback|linebreaksbr }}</dd></div>
+  <div class="md:col-span-3"><dt>Remarks</dt><dd>{{ f.remarks|default:"—"|linebreaksbr }}</dd></div>
+</dl>
+{% include "followups/_workflow.html" %}
+{% if history %}<div class="card mt-4"><h2 class="mb-2 font-semibold">History</h2>{% for h in history %}<p class="text-muted">{{ h.history_date|date:"d M Y H:i" }} · {{ h.history_user|default:"System" }} · {{ h.get_history_type_display }} · {{ h.get_stage_display }}</p>{% endfor %}</div>{% endif %}
+{% endblock %}

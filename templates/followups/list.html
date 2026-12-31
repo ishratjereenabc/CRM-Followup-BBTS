@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-6 flex flex-wrap items-center gap-3">
+  <div><h1 class="text-3xl font-bold">Follow-ups</h1>
+    <p class="text-muted"><b class="text-ink">{{ count }}</b> result{{ count|pluralize }} · sorted by {{ sort_label|lower }}</p></div>
+  <div class="ml-auto flex gap-2"><a class="btn" href="{% url 'export' %}?{{ request.GET.urlencode }}"><svg class="icon"><use href="#i-download"/></svg>Export CSV</a>
+    {% if can_create %}<a class="btn btn-primary" href="{% url 'new' %}"><svg class="icon"><use href="#i-plus"/></svg>New Follow Up</a>{% endif %}</div>
+</div>
+<nav class="mb-3 flex flex-wrap gap-2" aria-label="Category">
+  <a class="tab" href="{% querystring category="" page=None %}" {% if not category %}aria-current="page"{% endif %}>All <b>{{ counts.total }}</b></a>
+  <a class="tab" href="{% querystring category="pending" page=None %}" {% if category == "pending" %}aria-current="page"{% endif %}>Pending <b>{{ counts.pending }}</b></a>
+  <a class="tab" href="{% querystring category="satisfied" page=None %}" {% if category == "satisfied" %}aria-current="page"{% endif %}>Satisfied <b>{{ counts.satisfied }}</b></a>
+  <a class="tab" href="{% querystring category="monitoring" page=None %}" {% if category == "monitoring" %}aria-current="page"{% endif %}>Monitoring <b>{{ counts.monitoring }}</b></a>
+  <a class="tab" href="{% querystring category="completed" page=None %}" {% if category == "completed" %}aria-current="page"{% endif %}>Completed <b>{{ counts.completed }}</b></a>
+</nav>
+<div class="card mb-4 space-y-4 p-4">
+  <div class="flex flex-wrap items-center gap-2"><span class="mr-1 text-sm font-medium text-muted">Quick filter · call date</span>
+    <a class="tab" href="{% querystring quick=None date_from=None date_to=None page=None %}" {% if not request.GET.quick %}aria-current="page"{% endif %}>All dates</a>
+    {% for key, label, n in quick_options %}<a class="tab" href="{% querystring quick=key date_from=None date_to=None page=None %}" {% if request.GET.quick == key %}aria-current="page"{% endif %}>{{ label }} <b>{{ n }}</b></a>{% endfor %}</div>
+  <form class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <input type="hidden" name="category" value="{{ category }}"><input type="hidden" name="due" value="{{ request.GET.due }}">
+    {% for field in filter.form %}{% include "components/field.html" %}{% endfor %}
+    <div><label class="label" for="sort">Sort by</label><select id="sort" name="sort" class="input">{% for value, label in sorts.items %}<option value="{{ value }}" {% if value == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <div class="flex items-end gap-2"><button class="btn btn-primary flex-1">Apply</button><a class="btn" href="{% url 'list' %}?category={{ category }}">Clear</a></div>
+  </form>
+</div>
+{% if active %}<div class="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-line bg-surface p-3 text-sm">
+  <b>{{ count }} follow-up{{ count|pluralize }}</b> match:
+  {% for label, value in active %}<span class="chip chip-monitoring">{{ label }}: {{ value }}</span>{% endfor %}</div>{% endif %}
+<div class="card max-h-[70vh] overflow-auto p-0"><table class="w-full text-left whitespace-nowrap">
+  <thead class="sticky top-0 bg-surface"><tr><th class="th">SL</th><th class="th">Client</th><th class="th">Zone</th><th class="th">Called by</th><th class="th">Call date</th><th class="th">Assigned to</th><th class="th">Stage</th></tr></thead>
+  <tbody>{% for f in page %}<tr class="border-t border-line transition hover:bg-accent/5">
+    <td class="p-3"><a class="font-semibold text-accent" href="{% url 'detail' f.pk %}">{{ f.number_display }}</a></td><td class="p-3 font-medium">{{ f.client_name }}</td><td class="p-3">{{ f.zone }}</td><td class="p-3">{{ f.caller_name }}</td>
+    <td class="p-3">{{ f.call_date|date:"d M Y" }}</td><td class="p-3 text-muted">{{ f.assigned_to|default:"—" }}</td>
+    <td class="p-3"><span class="chip chip-{{ f.category }}">{{ f.get_stage_display }}</span></td></tr>
+  {% empty %}<tr><td colspan="7" class="p-12 text-center text-muted">No follow-ups match. Try clearing the filters.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="mt-4 flex items-center gap-3">
+  {% if page.has_previous %}<a class="btn" href="{% querystring page=page.previous_page_number %}">Previous</a>{% endif %}
+  <span class="text-muted">Page {{ page.number }} of {{ page.paginator.num_pages }} · {{ count }} result{{ count|pluralize }}</span>
+  {% if page.has_next %}<a class="btn" href="{% querystring page=page.next_page_number %}">Next</a>{% endif %}
+</div>
+{% endblock %}

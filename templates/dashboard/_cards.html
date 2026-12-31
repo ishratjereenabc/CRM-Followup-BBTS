@@ -1,0 +1,13 @@
+<div id="cards" hx-get="{% url 'cards' %}" hx-trigger="every 30s" hx-swap="outerHTML">
+  {% if role == "crm" or role == "prime" %}
+  <a href="{{ due_url }}" class="card mb-5 flex items-center justify-between gap-4 py-4 transition hover:-translate-y-0.5">
+    {% if n.due %}<span><span class="chip chip-overdue">{{ n.overdue }} overdue</span> <span class="ml-1">{{ n.due }} monitoring case{{ n.due|pluralize }} due today or earlier</span></span><span class="font-medium text-accent">Review →</span>
+    {% else %}<span class="text-muted">No monitoring contacts due today. Nice and calm.</span>{% endif %}
+  </a>{% endif %}
+  <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {% for c in cards %}<a href="{{ c.url }}" class="stat" style="--c: var(--color-{{ c.tone }})">
+      <span class="icon-bubble"><svg class="icon"><use href="#i-{{ c.icon }}"/></svg></span>
+      <p class="relative z-10 mt-5 text-4xl font-semibold tracking-tight">{{ c.count }}</p>
+      <p class="relative z-10 font-medium">{{ c.label }}</p><p class="relative z-10 text-sm text-muted">View list →</p></a>{% endfor %}
+  </div>
+</div>

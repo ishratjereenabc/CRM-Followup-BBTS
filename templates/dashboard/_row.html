@@ -1,0 +1,9 @@
+<tr id="row-{{ f.pk }}" class="border-t border-line hover:bg-bg">
+  <td class="p-3"><a class="text-accent" href="{% url 'detail' f.pk %}">{{ f.number_display }}</a></td><td class="p-3">{{ f.client_name }}</td><td class="p-3">{{ f.zone }}</td>
+  <td class="p-3">{% if f.stage == "pending_unassigned" %}
+    <select name="employee" class="input" aria-label="Assign {{ f.number_display }}" hx-post="{% url 'quick_assign' f.pk %}" hx-trigger="change" hx-target="#row-{{ f.pk }}" hx-swap="outerHTML" hx-indicator="#spin-{{ f.pk }}">
+      <option value="">Assign to…</option>{% for e in employees %}<option value="{{ e.pk }}">{{ e }}</option>{% endfor %}</select>
+    <span id="spin-{{ f.pk }}" class="htmx-indicator ml-2 inline-block align-middle"></span>
+    {% else %}<span class="chip chip-satisfied">Assigned to {{ f.assigned_to }}</span>{% endif %}
+    {% if error %}<p class="mt-1 text-sm text-overdue">{{ error }}</p>{% endif %}</td>
+</tr>

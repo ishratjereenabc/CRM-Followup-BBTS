@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate class="card mx-auto max-w-3xl space-y-6">{% csrf_token %}
+  <h1 class="text-xl font-semibold">Employee details</h1>
+  {% if needs %}<p class="rounded-xl bg-bg p-3 text-muted">Your account is approved. Please complete these details to continue.</p>{% endif %}
+  {% if form.avatar %}<div class="flex items-center gap-4">
+    {% include "components/avatar.html" with who=user size="size-20 text-2xl" %}
+    <div><p class="font-medium">Profile photo <span class="text-muted">(optional)</span></p>
+      <div class="mt-1">{{ form.avatar }}</div>
+      <p class="mt-1 text-xs text-muted">JPG, PNG or WebP, up to 2 MB.</p>
+      {% for error in form.avatar.errors %}<p class="text-sm text-overdue">{{ error }}</p>{% endfor %}</div>
+  </div>
+  {% endif %}
+  <div class="grid gap-4 md:grid-cols-2">{% for field in form %}{% if field.name != "avatar" %}{% include "components/field.html" %}{% endif %}{% endfor %}</div>
+  <div class="flex justify-end"><button class="btn btn-primary">Save changes</button></div>
+</form>
+{% endblock %}

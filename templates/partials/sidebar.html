@@ -1,0 +1,15 @@
+{% with u=request.resolver_match.url_name %}
+<div x-cloak x-show="nav" @click="nav=false" class="fixed inset-0 z-20 bg-black/40 md:hidden"></div>
+<aside class="fixed inset-y-0 left-0 z-30 w-60 border-r border-line bg-surface/95 p-4 backdrop-blur md:block" :class="nav ? 'block' : 'hidden'">
+  <div class="flex items-center gap-3 px-2 py-2"><span class="avatar size-10 rounded-xl"><svg class="icon"><use href="#i-check"/></svg></span><div><p class="font-semibold leading-tight">CRM Follow-ups</p><p class="text-xs text-muted">Client care desk</p></div></div>
+  <nav class="mt-7 space-y-1">
+    <a class="nav-link" href="{% url 'home' %}" {% if u == 'home' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-home"/></svg>Home</a>
+    <a class="nav-link" href="{% url 'list' %}" {% if u == 'list' or u == 'detail' or u == 'new' or u == 'edit' or u == 'act' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-list"/></svg>Follow-ups</a>
+    <a class="nav-link" href="{% url 'notifications' %}" {% if u == 'notifications' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-bell"/></svg>Notifications</a>
+    {% if user.is_prime_admin %}<a class="nav-link" href="{% url 'queue' %}" {% if u == 'queue' or u == 'review' %}aria-current="page"{% endif %}><svg class="icon"><use href="#i-users"/></svg>Registrations</a>{% endif %}
+    {% if user.is_superuser %}<a class="nav-link" href="{% url 'admin:app_list' 'departments' %}"><svg class="icon"><use href="#i-sliders"/></svg>Lists</a>{% endif %}
+  </nav>
+  <div class="absolute inset-x-4 bottom-4 flex items-center gap-3 rounded-2xl border border-line bg-bg p-3">{% include "components/avatar.html" with who=user %}
+    <div class="min-w-0"><p class="truncate text-sm font-medium">{{ user.full_name|default:user.email }}</p><p class="text-xs text-muted">{{ user.get_role_display|default:"Admin" }}</p></div></div>
+</aside>
+{% endwith %}

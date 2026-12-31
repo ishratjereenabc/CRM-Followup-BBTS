@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mx-auto max-w-md">
+  <h1 class="text-xl font-semibold">{{ person.full_name }}</h1>
+  <p class="text-muted">{{ person.email }} · {{ person.contact_number }}</p>
+  {% if not person.department.is_concerned_dept %}<p class="mt-2 text-sm text-muted">Note: {{ person.department }} is not a concerned department, so a Dept Employee here cannot be assigned cases.</p>{% endif %}
+  <form method="post" class="mt-4 space-y-4">{% csrf_token %}
+    {% for field in form %}{% include "components/field.html" %}{% endfor %}
+    <div class="flex flex-wrap gap-2">
+      <button class="btn btn-primary" name="action" value="approve">Approve</button>
+      <button class="btn" name="action" value="save">Save department</button>
+      <button class="btn text-overdue" name="action" value="reject">Reject</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

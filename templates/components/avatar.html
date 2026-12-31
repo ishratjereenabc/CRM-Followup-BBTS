@@ -1,0 +1,1 @@
+{% if who.avatar %}<img src="{{ who.avatar.url }}" alt="" class="avatar {{ size|default:'size-9' }}">{% else %}<span class="avatar {{ size|default:'size-9' }}">{{ who.full_name|default:who.email|slice:":1"|upper }}</span>{% endif %}

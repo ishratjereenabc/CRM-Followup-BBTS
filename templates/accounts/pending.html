@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mx-auto max-w-md">
+  {% if user.status == "rejected" %}<h1 class="text-xl font-semibold">Registration not approved</h1><p class="mt-2 text-muted">Contact your administrator.</p>
+  {% else %}<h1 class="text-xl font-semibold">Awaiting approval</h1><p class="mt-2 text-muted">A Prime Admin will review your account. You'll get an email.</p>
+  <a class="btn mt-4" href="{% url 'profile' %}">Edit profile</a>{% endif %}
+</div>
+{% endblock %}

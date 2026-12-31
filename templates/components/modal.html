@@ -1,0 +1,7 @@
+<div x-cloak x-show="open" @keydown.escape.window="open=false" class="fixed inset-0 z-40 grid place-items-center bg-black/40 p-4">
+  <div class="card w-full max-w-md" role="dialog" aria-modal="true" aria-label="{{ title }}" @click.outside="open=false">
+    <h2 class="text-lg font-semibold">{{ title }}</h2>
+    <p class="my-4 text-muted">{{ body }}</p>
+    <button type="button" class="btn" @click="open=false">Close</button>
+  </div>
+</div>

@@ -1,0 +1,7 @@
+Hello {{ name }},
+
+{{ message }}
+
+Open it here: {{ link }}
+
+CRM Follow-ups

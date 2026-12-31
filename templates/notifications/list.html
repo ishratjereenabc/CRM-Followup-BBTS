@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="mb-4 flex items-center justify-between"><h1 class="text-2xl font-semibold">Notifications</h1>
+  <form method="post" action="{% url 'read_all' %}">{% csrf_token %}<button class="btn">Mark all read</button></form></div>
+<div class="card p-0">{% for n in items %}<a href="{% url 'open_notice' n.pk %}" class="flex items-center justify-between gap-4 border-t border-line p-4 first:border-0 hover:bg-bg {% if not n.read_at %}font-medium{% endif %}">
+  <span>{% if not n.read_at %}<span class="chip chip-monitoring mr-2">New</span>{% endif %}{{ n.message }}</span><span class="shrink-0 text-sm text-muted">{{ n.created_at|date:"d M H:i" }}</span></a>
+{% empty %}<p class="p-8 text-center text-muted">You're all caught up.</p>{% endfor %}</div>
+{% endblock %}

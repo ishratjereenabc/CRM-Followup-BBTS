@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-semibold">Design system</h1>
+<p class="mt-1 text-muted">A temporary preview. Role homepages replace it in Phase 5.</p>
+<div class="my-6 flex flex-wrap gap-2">
+  <span class="chip chip-pending">Pending</span><span class="chip chip-satisfied">Satisfied</span>
+  <span class="chip chip-monitoring">Monitoring</span><span class="chip chip-completed">Completed</span>
+  <span class="chip chip-overdue">Overdue</span>
+</div>
+<div class="card max-w-md space-y-4" x-data="{level:'', open:false}">
+  <div><label class="label" for="level">Satisfaction level <span class="text-overdue">*</span></label>
+    <select id="level" class="input" x-model="level"><option value="">Choose one</option><option>Satisfied</option><option>Pending</option><option>Monitoring</option></select></div>
+  <div x-cloak x-show="level==='Monitoring'" x-transition><label class="label" for="days">Monitor after how many days</label><input id="days" type="number" min="1" class="input"></div>
+  <button class="btn btn-primary" @click="open=true">Preview dialog</button>
+  {% include "components/modal.html" with title="Dialog" body="Press Escape or click outside to close." %}
+</div>
+{% endblock %}

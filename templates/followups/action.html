@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mx-auto max-w-xl">
+  <h1 class="text-xl font-semibold">{{ title }}</h1>
+  <p class="mb-4 text-muted">{{ f.number_display }} · {{ f.client_name }}</p>
+  <form method="post" class="space-y-4" novalidate>{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% if field.name == "participants" %}
+    <div x-data="{n:0}" @change="n = $el.querySelectorAll('input:checked').length" class="space-y-1">
+      <p class="label">Number of participants: <b x-text="n">0</b></p><p class="label">Name of participants</p>
+      <div class="grid gap-1 rounded-xl border border-line p-3 [&_label]:flex [&_label]:items-center [&_label]:gap-2">{{ field }}</div></div>
+    {% else %}{% include "components/field.html" %}{% endif %}{% endfor %}
+    <div class="flex justify-end gap-2"><a class="btn" href="{% url 'detail' f.pk %}">Cancel</a><button class="btn btn-primary">{{ title }}</button></div>
+  </form>
+</div>
+{% endblock %}

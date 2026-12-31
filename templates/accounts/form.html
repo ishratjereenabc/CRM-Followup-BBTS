@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card mx-auto mt-6 max-w-md">
+  <div class="mb-5 flex items-center gap-3"><span class="avatar size-11 rounded-xl"><svg class="icon"><use href="#i-check"/></svg></span><div><h1 class="text-xl font-bold">{{ title }}</h1><p class="text-sm text-muted">CRM Follow-ups</p></div></div>
+  {% if form %}
+  <form method="post" enctype="multipart/form-data" class="space-y-4" novalidate>{% csrf_token %}
+    {{ form.non_field_errors }}
+    {% for field in form %}{% include "components/field.html" %}{% endfor %}
+    <button class="btn btn-primary w-full">{{ title }}</button>
+  </form>
+  {% else %}<p>This link is invalid or has expired.</p>{% endif %}
+  {% if not user.is_authenticated %}<p class="mt-4 flex justify-between text-accent">
+    <a href="{% url 'login' %}">Sign in</a><a href="{% url 'register' %}">Register</a><a href="{% url 'password_reset' %}">Forgot password?</a></p>{% endif %}
+</div>
+{% endblock %}
